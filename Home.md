@@ -9,4 +9,4 @@ To get a grasp at what I intend for with this project, check out the [High Conce
 
 Alternatively, if you want to work with the code, you can start with the [Game Documentation](docs/game) or jump directly into [contributing directly](docs/contribution-guide)!
 
-If you're ever in the mood to understand why I'm in a constant fever dream, check out the [Blog](blog}
+If you're ever in the mood to understand why I'm in a constant fever dream, check out the [Blog](blog)
