@@ -1,27 +1,30 @@
+# Map Generation
+
 ### Map Generation Flags
 
 Map generation flags are used to tell the generator how to handle deciding whether a stage or child stage of generation should be executed.
 
-| Stage               | Description                                                                                                                                                                         |
-|---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `EVALUATE`          | Execution of this stage runs and outputs its generative values.                                                                                                                     |
-| `EVALUATE_ALL`      | Ignore the execution flags of children and run `EVALUATE` on them following the parent.                                                                                             |
-| `DEFER:<STEP_NAME>` | Defer the execution of this stage into it's own threaded context until another is done. Useful for swapping order if necessary. This will behave like `EVALUATE_ALL` when executed. |
-| `BAKED_DATA`        | Execute the stage and save its output to the SaveGameSystem so that it can be baked into the scene on save. This stage will never be executed on loading an existing save.          |
-| `PASS`              | Ignore the current stage and move to its first child.                                                                                                                               |
-| `PASS_ALL`          | Pass this and all child stages.                                                                                                                                                     |
-| `DO_IF_<CONDITION>` | A special flag which is a function that accepts a bool or lambda which evaluates to one. If true, the stage executes, otherwise passes.                                             |
+| Stage                                                                                         | Description                                                                                                                                                                         |
+|-----------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ![EVALUATE](https://shields.io/badge/EVALUATE-40BE46)                     | Execution of this stage runs and outputs its generative values.                                                                                                                     |
+| ![EVALUATE_ALL](https://shields.io/badge/EVALUATE__ALL-1b9e21)            | Ignore the execution flags of children and run `EVALUATE` on them following the parent.                                                                                             |
+| ![DEFER:<STEP_NAME>](https://shields.io/badge/DEFER:<STEP__NAME>-dbc730)  | Defer the execution of this stage into it's own threaded context until another is done. Useful for swapping order if necessary. This will behave like `EVALUATE_ALL` when executed. |
+| ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db)                | Execute the stage and save its output to the SaveGameSystem so that it can be baked into the scene on save. This stage will never be executed on loading an existing save.          |
+| ![PASS](https://shields.io/badge/PASS-d99c3b)                             | Ignore the current stage and move to its first child.                                                                                                                               |
+| ![PASS_ALL](https://shields.io/badge/PASS__ALL-bd8226)                    | Pass this and all child stages.                                                                                                                                                     |
+| ![DO_IF_<CONDITION>](https://shields.io/badge/DO__IF__<CONDITION>-8d51b0) | A special flag which is a function that accepts a bool or lambda which evaluates to one. If true, the stage executes, otherwise passes.                                             |
 
-A special `|ORDER(n)` operator may be added to any flag, where `n` is the place in the queue with which to execute. The first default stage has an order of `0` and each stage increments by `10`.
-This is mostly useful for modding to allow stages to insert anywhere arbitrarily. There is one limitation in that the order is only respected within it's parent's execution context. A child stage starts its own order at `0` and can't be shifted outside of its parent.
+> [!TIP]
+> A special ![ORDER(n)](https://shields.io/badge/|ORDER(n)-e3e3e3) operator may be added to any flag, where `n` is the place in the queue with which to execute. The first default stage has an order of `0` and each stage increments by `10`. This is mostly useful for modding to allow stages to insert anywhere arbitrarily. There is one limitation in that the order is only respected within it's parent's execution context. A child stage starts its own order at `0` and can't be shifted outside of its parent.
 
->IMPORTANT NOTE! `DEFER` starts its own bifurcated worker thread. This means that it is no longer aware of generative passes following its deferring and exsists to help with parallelising stages which no longer care about what the rest of the genration is doing. If you need to change the order without changing thread context, use the `|ORDER` modifier.
+> [!IMPORTANT]
+> `DEFER` starts its own bifurcated worker thread. This means that it is no longer aware of generative passes following its deferring and exsists to help with parallelising stages which no longer care about what the rest of the genration is doing. If you need to change the order without changing thread context, use the `|ORDER` modifier.
 
 ## Step 0: `CONFIGURE_GAME`
 
-| Flag Name          | On New Game    | On Save Game  | Order |
-|--------------------|----------------|---------------|-------|
-| `CONFIGURE_GAME`   | `DO_COMPLETE`  | `DO_COMPLETE` | `0`   |
+| Flag Name        | On New Game                                           | On Save Game                                          | Order |
+|------------------|-------------------------------------------------------|-------------------------------------------------------|-------|
+| `CONFIGURE_GAME` | ![EVALUATE](https://shields.io/badge/EVALUATE-40BE46) | ![EVALUATE](https://shields.io/badge/EVALUATE-40BE46) | `0`   |
 
 1. Load the scene from disk, either as a fresh copy for a new map or from disk.
 2. If this is a new game, merge the player defined configurations into the scene.
@@ -33,18 +36,18 @@ This is mostly useful for modding to allow stages to insert anywhere arbitrarily
 8. Initialise scene and begin generation.
 
 ## Step 1: `PLANETARY_CLIMATE`
-
-| Flag Name            | On New Game | On Save Game | Order |
-|----------------------|-------------|--------------|-------|
-| `PLANETARY_CLIMATE`  | `PASS`      | `PASS`       | `10`  |
+                                                                                                               
+| Flag Name            | On New Game                                    | On Save Game                                   | Order |
+|----------------------|------------------------------------------------|------------------------------------------------|-------|
+| `PLANETARY_CLIMATE`  | ![PASS](https://shields.io/badge/PASS-d99c3b)  | ![PASS](https://shields.io/badge/PASS-d99c3b)  | `10`  |
 
 `<Task does nothing>`
 
 ### Step 1.a: `PRECESSIONAL_CLIMATE`
 
-| Flag Name              | On New Game  | On Save Game | Order |
-|------------------------|--------------|--------------|-------|
-| `PRECESSIONAL_CLIMATE` | `BAKED_DATA` | `PASS`       | `0`   |
+| Flag Name              | On New Game                                                | On Save Game                                   | Order |
+|------------------------|------------------------------------------------------------|------------------------------------------------|-------|
+| `PRECESSIONAL_CLIMATE` | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b)  | `0`   |
 
 Builds latent `Sandbox.GameData.MapConfig` computed properties which refer to global climate data. This data is mostly related to orbital mechanics and so can be baked into save data.
 
@@ -56,9 +59,9 @@ Builds latent `Sandbox.GameData.MapConfig` computed properties which refer to gl
 
 ### Step 1.b: `ALTITUDE_CLIMES`
 
-| Flag Name         | On New Game  | On Save Game | Order |
-|-------------------|--------------|--------------|-------|
-| `ALTITUDE_CLIMES` | `BAKED_DATA` | `PASS`       | `0`   |
+| Flag Name         | On New Game                                                | On Save Game                                  | Order |
+|-------------------|------------------------------------------------------------|-----------------------------------------------|-------|
+| `ALTITUDE_CLIMES` | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b) | `10`  |
 
 Determines what sort of climatic regions will appear at certain altitude thresholds. 
 
@@ -69,17 +72,17 @@ Determines what sort of climatic regions will appear at certain altitude thresho
 
 ### Step 1.c: `LATTITUDE_CLIMES`
 
-| Flag Name           | On New Game  | On Save Game | Order |
-|---------------------|--------------|--------------|-------|
-| `LATTITUDE_CLIMES`  | `BAKED_DATA` | `PASS`       | `0`   |
+| Flag Name           | On New Game                                                | On Save Game                                  | Order |
+|---------------------|------------------------------------------------------------|-----------------------------------------------|-------|
+| `LATTITUDE_CLIMES`  | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b) | `20`  |
 
 Create horizontal banding regions which determine the types of climates that will generate most strongly within their bounds.
 
 ### Step 1.d: `BIOGEOGRAPHICAL_BOUNDING`
 
-| Flag Name                  | On New Game  | On Save Game | Order |
-|----------------------------|--------------|--------------|-------|
-| `BIOGEOGRAPHICAL_BOUNDING` | `BAKED_DATA` | `PASS`       | `0`   |
+| Flag Name                  | On New Game                                                | On Save Game                                  | Order |
+|----------------------------|------------------------------------------------------------|-----------------------------------------------|-------|
+| `BIOGEOGRAPHICAL_BOUNDING` | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b) | `30`  |
 
 Determine the amount of buckets for special life can exist as well as how much they can be filled.
 
