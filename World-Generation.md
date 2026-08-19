@@ -37,50 +37,58 @@ Map generation flags are used to tell the generator how to handle deciding wheth
 
 ## Step 1: `PLANETARY_CLIMATE`
                                                                                                                
-| Flag Name            | On New Game                                    | On Save Game                                   | Order |
-|----------------------|------------------------------------------------|------------------------------------------------|-------|
-| `PLANETARY_CLIMATE`  | ![PASS](https://shields.io/badge/PASS-d99c3b)  | ![PASS](https://shields.io/badge/PASS-d99c3b)  | `10`  |
+| Stage Name          | On New Game                                    | On Save Game                                   | Order |
+|---------------------|------------------------------------------------|------------------------------------------------|-------|
+| `PLANETARY_CLIMATE` | ![PASS](https://shields.io/badge/PASS-d99c3b)  | ![PASS](https://shields.io/badge/PASS-d99c3b)  | `10`  |
 
 `<Task does nothing>`
 
 ### Step 1.a: `PRECESSIONAL_CLIMATE`
 
-| Flag Name              | On New Game                                                | On Save Game                                   | Order |
+| Stage Name             | On New Game                                                | On Save Game                                   | Order |
 |------------------------|------------------------------------------------------------|------------------------------------------------|-------|
 | `PRECESSIONAL_CLIMATE` | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b)  | `0`   |
 
 Builds latent `Sandbox.GameData.MapConfig` computed properties which refer to global climate data. This data is mostly related to orbital mechanics and so can be baked into save data.
 
 1. Derive `AverageGlobalTemperature` as a `float` representing one of the climate pinning constants.
-2. Derive `TropicLine` between `0f -> 1.0f` to set values on how far the tropic lines are from the equator.
-3. Derive `GeneticDiversity` between `0f -> 1.0f` to as a pinning constant to cap how much life can exist on the world.
-4. Derive `PlanetaryAlbedo` between `0f -> 1.0f` which determines how much solar radiation reflects off the surface.
-5. Derive `ClimateLapseRate` between `-1f -> 1.0f` to determine how climatic factors falloff toward the poles. Positive values are "colder", negative are "hotter". Values should only be positive where the orbital equator shifts 45 degrees above the rotational equator.
+2. Derive `GeneticDiversity` between `0f -> 1.0f` to as a pinning constant to cap how much life can exist on the world.
+3. Derive `PlanetaryAlbedo` between `0f -> 1.0f` which determines how much solar radiation reflects off the surface.
+4. Derive `ClimateLapseRate` between `-1f -> 1.0f` to determine how climatic factors falloff toward the poles. Positive values are "colder", negative are "hotter". Values should only be positive where the orbital equator shifts 45 degrees above the rotational equator.
 
 ### Step 1.b: `ALTITUDE_CLIMES`
 
-| Flag Name         | On New Game                                                | On Save Game                                  | Order |
+| Stage Name        | On New Game                                                | On Save Game                                  | Order |
 |-------------------|------------------------------------------------------------|-----------------------------------------------|-------|
 | `ALTITUDE_CLIMES` | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b) | `10`  |
 
-Determines what sort of climatic regions will appear at certain altitude thresholds. 
+Determines what sort of climatic regions will appear at certain altitude thresholds. Stored in `Sandbox.GameData.MapConfig`
 
 1. Find `SeaElevation` value based on how hot and arid the planet is. It defaults to `0` and tends toward minimum or maximum (`+-256`) altitude, depending.
 2. Find `SnowElevation` based on where the sea level sits and how that would affect land temperatures. Begins at a default of `144` and refers to being at the equator. This lowers predictably as latitude rises.
 3. Derive how `SnowElevation` will fall off with increasing latitude and save a `SnowElevationDropoffRate`.
-4. Calculate `TreeDropoff` which determines how far the tree-line is below `SnowElevation`. This is goverened by `ClimateLapseRate` and `AverageGlobalTemperature`.
+4. Calculate `TreeDropoff` which determines how far the tree-line is below `SnowElevation`. This is governed by `ClimateLapseRate` and `AverageGlobalTemperature`.
 
 ### Step 1.c: `LATTITUDE_CLIMES`
 
-| Flag Name           | On New Game                                                | On Save Game                                  | Order |
-|---------------------|------------------------------------------------------------|-----------------------------------------------|-------|
-| `LATTITUDE_CLIMES`  | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b) | `20`  |
+| Stage Name         | On New Game                                                | On Save Game                                  | Order |
+|--------------------|------------------------------------------------------------|-----------------------------------------------|-------|
+| `LATTITUDE_CLIMES` | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b) | `20`  |
 
 Create horizontal banding regions which determine the types of climates that will generate most strongly within their bounds.
 
+1. Considering the `PlanetInclination` and `AverageGlobalTemperature`/`PlanetaryAlbedo`, determine `HorizontalClimateOffset` (`-1.0f` -> `1.0f`). The further away from zero, the more south/north lines are effected, and it will affect all lines on the relevant hemisphere.
+2. Derive `TropicLine` between `0f -> 1.0f` to set values on how far the tropic lines are from the equator (`0f`) to the pole (`1.0f`).
+   i. If `TropicLine` is below 0.6, create a proportionate `PermenentWinterLine` from the pole.
+   ii. If `TropicLine` goes above 0.6, create a proportionate `PermanentSummerLine` out from the equator. This will negate a `PermanentWinterLine`
+   iii. If `TropicLine` is absolute 0, create a `BorealHellLine` near the pole.
+   iv. If `TropicLine` is exactly 1, create a `GlassLine` near the equator.
+3. In either of the above scenarios, create `TerminalZoneLines` which indicate a small band where temperate climes can exist. Up to two can exist, one for each hemisphere. Depends.
+4. If we have `TerminalZoneLines`, the zones between it and `BorealHellLine` or `GlassLine` become a `GradientZone` where biomes distribute based on the delta of temperatures between a `TerminalZone` and it's hot/cold outer limits.
+
 ### Step 1.d: `BIOGEOGRAPHICAL_BOUNDING`
 
-| Flag Name                  | On New Game                                                | On Save Game                                  | Order |
+| Stage Name                 | On New Game                                                | On Save Game                                  | Order |
 |----------------------------|------------------------------------------------------------|-----------------------------------------------|-------|
 | `BIOGEOGRAPHICAL_BOUNDING` | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b) | `30`  |
 
