@@ -18,7 +18,7 @@ Map generation flags are used to tell the generator how to handle deciding wheth
 > A special ![ORDER(n)](https://shields.io/badge/|ORDER(n)-e3e3e3) operator may be added to any flag, where `n` is the place in the queue with which to execute. The first default stage has an order of `0` and each stage increments by `10`. This is mostly useful for modding to allow stages to insert anywhere arbitrarily. There is one limitation in that the order is only respected within it's parent's execution context. A child stage starts its own order at `0` and can't be shifted outside of its parent.
 
 > [!IMPORTANT]
-> `DEFER` starts its own bifurcated worker thread. This means that it is no longer aware of generative passes following its deferring and exsists to help with parallelising stages which no longer care about what the rest of the genration is doing. If you need to change the order without changing thread context, use the `|ORDER` modifier.
+> `DEFER` starts its own bifurcated worker thread. This means that it is no longer aware of generative passes following its deferring and exists to help with parallelizing stages which no longer care about what the rest of the generation is doing. If you need to change the order without changing thread context, use the `|ORDER` modifier.
 
 ## Step 0: `CONFIGURE_GAME`
 
@@ -79,12 +79,13 @@ Create horizontal banding regions which determine the types of climates that wil
 
 1. Considering the `PlanetInclination` and `AverageGlobalTemperature`/`PlanetaryAlbedo`, determine `HorizontalClimateOffset` (`-1.0f` -> `1.0f`). The further away from zero, the more south/north lines are effected, and it will affect all lines on the relevant hemisphere.
 2. Derive `TropicLine` between `0f -> 1.0f` to set values on how far the tropic lines are from the equator (`0f`) to the pole (`1.0f`).
-   i. If `TropicLine` is below 0.6, create a proportionate `PermenentWinterLine` from the pole.
-   ii. If `TropicLine` goes above 0.6, create a proportionate `PermanentSummerLine` out from the equator. This will negate a `PermanentWinterLine`
-   iii. If `TropicLine` is absolute 0, create a `BorealHellLine` near the pole.
-   iv. If `TropicLine` is exactly 1, create a `GlassLine` near the equator.
+   a. If `TropicLine` is below 0.6, create a proportionate `PermenentWinterLine` from the pole.
+   b. If `TropicLine` goes above 0.6, create a proportionate `PermanentSummerLine` out from the equator. This will negate a `PermanentWinterLine`
+   c. If `TropicLine` is absolute 0, create a `BorealHellLine` near the pole.
+   d. If `TropicLine` is exactly 1, create a `GlassLine` near the equator.
 3. In either of the above scenarios, create `TerminalZoneLines` which indicate a small band where temperate climes can exist. Up to two can exist, one for each hemisphere. Depends.
 4. If we have `TerminalZoneLines`, the zones between it and `BorealHellLine` or `GlassLine` become a `GradientZone` where biomes distribute based on the delta of temperatures between a `TerminalZone` and it's hot/cold outer limits.
+5. Generate an `ArcticLine` in the distance between `TropicLine` and the poles (or `BorealHellLine` if it's been generated). This denotes the latitude where `SnowElevation` drops to 0 and sea-ice is possible.
 
 ### Step 1.d: `BIOGEOGRAPHICAL_BOUNDING`
 
