@@ -98,11 +98,6 @@ Determine the amount of buckets for special life can exist as well as how much t
 ----------------------
 
 
-1. `PLANETARY CLIMATE`     (multipass)
-   1. `GLOBAL CLIMATE`      -> Determine overall factors about the planet's climate, such as Tropic Latitudes, Avg. Temperatures, Seasonal Length, etc.
-   2. `LATITUDE CLIMES`     -> Create climatological region bounds horizontally based on lines of latitude. This divides the world into clean rows organised by North/South.
-   3. `ALTITUDE CLIMES`     -> Determine the altitudes (-255 -> 255) at which certain regional features occur, such as Seal Level, Snow Level, Tree Level, etc. These depend entirely on their containing LATITUDE CLIME.
-
 2. `CONTINENTAL STRUCTURE` (map resolution independent, multipass)
    1. `TECTONIC PLATES`     -> Create large scale Voronoi structure which determine the shape of sensible tectonic plates. These may overflow the world bounds to ensure the plates are self-consistent (???).
    2. `TECTONIC SHIFT`      -> Create splines which signal the tectonic directional forces between each of the plate boundaries. This must be self consistent and time-sliced (a plate can't expand in all directions from an old cratonic core for example).
