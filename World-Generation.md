@@ -99,58 +99,58 @@ Determine the amount of buckets for special life can exist as well as how much t
 
 
 1. `PLANETARY CLIMATE`     (multipass)
-   a. `GLOBAL CLIMATE`      -> Determine overall factors about the planet's climate, such as Tropic Latitudes, Avg. Temperatures, Seasonal Length, etc.
-   b. `LATITUDE CLIMES`     -> Create climatological region bounds horizontally based on lines of latitude. This divides the world into clean rows organised by North/South.
-   c. `ALTITUDE CLIMES`     -> Determine the altitudes (-255 -> 255) at which certain regional features occur, such as Seal Level, Snow Level, Tree Level, etc. These depend entirely on their containing LATITUDE CLIME.
+   1. `GLOBAL CLIMATE`      -> Determine overall factors about the planet's climate, such as Tropic Latitudes, Avg. Temperatures, Seasonal Length, etc.
+   2. `LATITUDE CLIMES`     -> Create climatological region bounds horizontally based on lines of latitude. This divides the world into clean rows organised by North/South.
+   3. `ALTITUDE CLIMES`     -> Determine the altitudes (-255 -> 255) at which certain regional features occur, such as Seal Level, Snow Level, Tree Level, etc. These depend entirely on their containing LATITUDE CLIME.
 
 2. `CONTINENTAL STRUCTURE` (map resolution independent, multipass)
-   a. `TECTONIC PLATES`     -> Create large scale Voronoi structure which determine the shape of sensible tectonic plates. These may overflow the world bounds to ensure the plates are self-consistent (???).
-   b. `TECTONIC SHIFT`      -> Create splines which signal the tectonic directional forces between each of the plate boundaries. This must be self consistent and time-sliced (a plate can't expand in all directions from an old cratonic core for example).
-   c. `CRATON BOUNDS`       -> Create bounding areas around tectonically viable areas to signal where continental cratons lay. These will be small areas representing the oldest parts of continental crust.
-   d. `VORONOI CRATONS`     -> Generate a voronoi structure that clusters its tiles heavily around continental cratons & their constituent splines.
-   e. `CRATON BLEND`        -> Heuristically blend cratons into a singular continental structure where tectonically relevant, forming full continental structures on the map. Here we can determine which Voronoi cells are Oceanic or Terrestrial.
+   1. `TECTONIC PLATES`     -> Create large scale Voronoi structure which determine the shape of sensible tectonic plates. These may overflow the world bounds to ensure the plates are self-consistent (???).
+   2. `TECTONIC SHIFT`      -> Create splines which signal the tectonic directional forces between each of the plate boundaries. This must be self consistent and time-sliced (a plate can't expand in all directions from an old cratonic core for example).
+   3. `CRATON BOUNDS`       -> Create bounding areas around tectonically viable areas to signal where continental cratons lay. These will be small areas representing the oldest parts of continental crust.
+   4. `VORONOI CRATONS`     -> Generate a voronoi structure that clusters its tiles heavily around continental cratons & their constituent splines.
+   5. `CRATON BLEND`        -> Heuristically blend cratons into a singular continental structure where tectonically relevant, forming full continental structures on the map. Here we can determine which Voronoi cells are Oceanic or Terrestrial.
 
 3. `ELEVATION PASS`        (single pass stage)
-   a. `TECTONIC HEIGHT MAP` -> Form a low-resolution elevation map, raising elevations of landmasses to determine a REGION. This is where the generation ensures OceanClamp is mostly respected. Other passes may create further out features.
-   b. `BAY CARVING`         -> Carve large gulfs and bays to add interesting, low-depth oceanic features to the continental shape.
-   c. `RIDGE CARVING`       -> Find relevant tectonic splines and create noise ridges to determine where mountain spines and ocean trenches occur. This can also form island archipelagos where tectonic upward thrusting ridges cross a bay or gulf.
-   d. `MACRO EROSION`       -> Erode some terrestrial elevation where the "age" of the land rises, such as around continental cratons.
-   e. `RIVER CARVING`       -> Use Hydrological noise to carve smaller ridges to determine hydrological basins. River systems are formed from these.
-   f. `GET WEIRD`           -> Use distributed 'weirdness' noise that determines which biomes get swapped in for stranger counterparts or whether coastlines get an additional elevation pass. This happens slightly more often as you move away from 0,0.
-   g. `WEIRD ELEVATION`     -> Add cooked noise to generate biome-specific elevation features in areas where the weirdness allows it.
-   h. `NOISY TOPOLOGY`      -> Create fractal Brownian motion which malforms the divisions between REGION to form geologically sensible & interesting topology. This process will need to be aware of plate tectonics, hydrology & weirdness. This may form isolated local geological depressions to the landscape.
+   1. `TECTONIC HEIGHT MAP` -> Form a low-resolution elevation map, raising elevations of landmasses to determine a REGION. This is where the generation ensures OceanClamp is mostly respected. Other passes may create further out features.
+   2. `BAY CARVING`         -> Carve large gulfs and bays to add interesting, low-depth oceanic features to the continental shape.
+   3. `RIDGE CARVING`       -> Find relevant tectonic splines and create noise ridges to determine where mountain spines and ocean trenches occur. This can also form island archipelagos where tectonic upward thrusting ridges cross a bay or gulf.
+   4. `MACRO EROSION`       -> Erode some terrestrial elevation where the "age" of the land rises, such as around continental cratons.
+   5. `RIVER CARVING`       -> Use Hydrological noise to carve smaller ridges to determine hydrological basins. River systems are formed from these.
+   6. `GET WEIRD`           -> Use distributed 'weirdness' noise that determines which biomes get swapped in for stranger counterparts or whether coastlines get an additional elevation pass. This happens slightly more often as you move away from 0,0.
+   7. `WEIRD ELEVATION`     -> Add cooked noise to generate biome-specific elevation features in areas where the weirdness allows it.
+   8. `NOISY TOPOLOGY`      -> Create fractal Brownian motion which malforms the divisions between REGION to form geologically sensible & interesting topology. This process will need to be aware of plate tectonics, hydrology & weirdness. This may form isolated local geological depressions to the landscape.
 
 4. `GEOLOGICAL PASSES`     (multipass)
-   a. `FIND BASEMENT`       -> Drill "down" below a tile using a special blended noise map to determine whether the rock basement lies and what type of rock it constitutes. Aware of tectonics, hydrology, weirdness and altitude clime.
-   b. `RAISE BASEMENT`      -> This should add geologically sensible outcroppings of basement rock into the world, rising it out of the ground & adding some elevation to add random land variances.
-   c. `CAVE CARVE`          -> Carve out holes inside the geological substructure from -256 to the surface elevation. Aware of Sea Level & plate tectonics.
-   d. `AQUIFER CARVE`       -> Carves underground hydrological aquifers & fills them with water. At any altitude this carving intersects with an existing cave fills the cave to the height of the intersection.
-   e. `SOIL CONSTITUTION`   -> Determine the makeup of the regolith layer for any relevant region where the rock basement does not meet the surface (such as on mountains). This should be climate, hydrology aware.
-   f. `FORM NODES`          -> Determine ore deposits for various mine-able minerals between the regolith layer base and the -256 elevation.
-   g. `CARVE CONCRETION`    -> Sprinkle geodes and other precious random pocket materials around the map at various layers. More common as you move away from 0,0.
+   1. `FIND BASEMENT`       -> Drill "down" below a tile using a special blended noise map to determine whether the rock basement lies and what type of rock it constitutes. Aware of tectonics, hydrology, weirdness and altitude clime.
+   2. `RAISE BASEMENT`      -> This should add geologically sensible outcroppings of basement rock into the world, rising it out of the ground & adding some elevation to add random land variances.
+   3. `CAVE CARVE`          -> Carve out holes inside the geological substructure from -256 to the surface elevation. Aware of Sea Level & plate tectonics.
+   4. `AQUIFER CARVE`       -> Carves underground hydrological aquifers & fills them with water. At any altitude this carving intersects with an existing cave fills the cave to the height of the intersection.
+   5. `SOIL CONSTITUTION`   -> Determine the makeup of the regolith layer for any relevant region where the rock basement does not meet the surface (such as on mountains). This should be climate, hydrology aware.
+   6. `FORM NODES`          -> Determine ore deposits for various mine-able minerals between the regolith layer base and the -256 elevation.
+   7. `CARVE CONCRETION`    -> Sprinkle geodes and other precious random pocket materials around the map at various layers. More common as you move away from 0,0.
 
 5. `ECOLOGICAL PASSES`     (multipass)
-   a. `FILL RIVERS` -> Use ecology factors to flood fill river basins. Any geological depressions the river system intersects removes the river system from its interior and fills them as lakes up to the basin maximum.
-   b. `RIVER DELTAS` -> Find the intersection between any sufficiently large river basin system and its termination of flow (almost always ocean) and form a hydrologically relevant delta system there.
-   c. `BIOME ASSIGNMENT` -> Using various factors like River boundaries, clime, wetness & plate tectonics (possibly others), as well as a global Windiness noise to assign boundaries of biomes at a Precinct level resolution.
-   d. `BIOME WEIRDNESS` -> Shift biomes using the weirdness noise scale into their stranger counterparts.
-   e. `BIOME BLEND` -> Use noise to blend the edges of biomes together noisily at a tile level where they don't already have defining hard boundaries (like a river).
-   f. `FILL MATERIALS` -> Fill the tile with the relevant, biome aware material. Ignore any tiles that have a material assigned from a previous pass.
+   1. `FILL RIVERS` -> Use ecology factors to flood fill river basins. Any geological depressions the river system intersects removes the river system from its interior and fills them as lakes up to the basin maximum.
+   2. `RIVER DELTAS` -> Find the intersection between any sufficiently large river basin system and its termination of flow (almost always ocean) and form a hydrologically relevant delta system there.
+   3. `BIOME ASSIGNMENT` -> Using various factors like River boundaries, clime, wetness & plate tectonics (possibly others), as well as a global Windiness noise to assign boundaries of biomes at a Precinct level resolution.
+   4. `BIOME WEIRDNESS` -> Shift biomes using the weirdness noise scale into their stranger counterparts.
+   5. `BIOME BLEND` -> Use noise to blend the edges of biomes together noisily at a tile level where they don't already have defining hard boundaries (like a river).
+   6. `FILL MATERIALS` -> Fill the tile with the relevant, biome aware material. Ignore any tiles that have a material assigned from a previous pass.
 
 6. `STRUCTURE PASS` (multipass)
-   a. `GEOLOGICAL STRUCTURE` -> Randomly place predetermined geological map structures that affect elevation. These must be climate aware.
-   b. `ARTIFICIAL STRUCTURE` -> Place artificial structures around the world at depths determined by their relative age. 1 century old or less sits on the surface, each century roughly buries it uniformly until it hits basement rock. Certain hard coded markers can then allow some structures to cross into the basement rock.
-   c. `POI STRUCTURE` -> Sprinkle quest relevant POI structures around the map at heavily deterministically random locations.
+   1. `GEOLOGICAL STRUCTURE` -> Randomly place predetermined geological map structures that affect elevation. These must be climate aware.
+   2. `ARTIFICIAL STRUCTURE` -> Place artificial structures around the world at depths determined by their relative age. 1 century old or less sits on the surface, each century roughly buries it uniformly until it hits basement rock. Certain hard coded markers can then allow some structures to cross into the basement rock.
+   3. `POI STRUCTURE` -> Sprinkle quest relevant POI structures around the map at heavily deterministically random locations.
 
 7. `CULTURE PASSES` (multipass)
-   a. `FACTION BOUNDS` -> Factions (the number and tuning knobs for each are determined by the player/defaults) have their world borders formed. This is done at a Precinct level, with high-noise geography-aware scattering to add some variance. Borders should not cross, but should instead find an appropriate midpoint. If the borders do randomly cross to a significant enough degree on both axes (along the length of the border as well as incursion into each other's territory), and Contended Border will be created. This determines a faction's Capital Location - a point where they center their culture on and build their most valuable structures near.
-   b. `GENERATE CULTURE` -> Create a faction's culture from it's Faction Core as well as Capital Location. This can alter the landscape based on the Core's cultural basis. This may determine the nature of various zones within the faction bounds, including determining the status of any Contended Borders.
-   c. `FACTION STRUCTURES` -> Build faction structures from various pre-determined structural templates. These must loosely fit inside geographical bounds, but can sometimes alter the landscape in order to fit themselves. Each structural template determines how much this happens.
+   1. `FACTION BOUNDS` -> Factions (the number and tuning knobs for each are determined by the player/defaults) have their world borders formed. This is done at a Precinct level, with high-noise geography-aware scattering to add some variance. Borders should not cross, but should instead find an appropriate midpoint. If the borders do randomly cross to a significant enough degree on both axes (along the length of the border as well as incursion into each other's territory), and Contended Border will be created. This determines a faction's Capital Location - a point where they center their culture on and build their most valuable structures near.
+   2. `GENERATE CULTURE` -> Create a faction's culture from it's Faction Core as well as Capital Location. This can alter the landscape based on the Core's cultural basis. This may determine the nature of various zones within the faction bounds, including determining the status of any Contended Borders.
+   3. `FACTION STRUCTURES` -> Build faction structures from various pre-determined structural templates. These must loosely fit inside geographical bounds, but can sometimes alter the landscape in order to fit themselves. Each structural template determines how much this happens.
 
 8. `LET THERE BE LIFE`
-   a. `FLORA PASS` -> Create biome aware flora covering for for the tile, based on whether the tile is empty, how far it is from a Capital Location and how high the planetary BiophysicalDegradation is.
-   b. `FAUNA PASS` -> Populate the world with biome aware fauna spawners and give an initial population count to create when they are discovered nearby in the world during play. These spawners will have conditions in which how effectively they operate and allow population levels to change. Wiping out habitats will cause spawners to become "Extinct", which tuning the environment can cause excessive breeding.
-   c. `HUMAN PASS` -> Raise the BiophysicalDegradation by carving sections out of Flora or Fauna populations and creating relevant structures (such as a lumber mill or meat slurry farm. You get the gist.
-   d. `FUCK ME DRUNK` -> Populate the world's faction with random Aeons. The populations are determined prior and each faction receives a number of aeon templates in which to quickly randomise off. The population is created where up to 3 Aeons can be created on a single tile (for whatever reason).
-   e. `MAKE DRAMA` -> Heuristically determine the current state of politics between factions as well as the player's faction.
-   f. `GET NEEDY` -> Generate quests and quest locations around the world in a way that makes sense for player progression. This may spawn new Aeons if needed.
+   1. `FLORA PASS` -> Create biome aware flora covering for for the tile, based on whether the tile is empty, how far it is from a Capital Location and how high the planetary BiophysicalDegradation is.
+   2. `FAUNA PASS` -> Populate the world with biome aware fauna spawners and give an initial population count to create when they are discovered nearby in the world during play. These spawners will have conditions in which how effectively they operate and allow population levels to change. Wiping out habitats will cause spawners to become "Extinct", which tuning the environment can cause excessive breeding.
+   3. `HUMAN PASS` -> Raise the BiophysicalDegradation by carving sections out of Flora or Fauna populations and creating relevant structures (such as a lumber mill or meat slurry farm. You get the gist.
+   4. `FUCK ME DRUNK` -> Populate the world's faction with random Aeons. The populations are determined prior and each faction receives a number of aeon templates in which to quickly randomise off. The population is created where up to 3 Aeons can be created on a single tile (for whatever reason).
+   5. `MAKE DRAMA` -> Heuristically determine the current state of politics between factions as well as the player's faction.
+   6. `GET NEEDY` -> Generate quests and quest locations around the world in a way that makes sense for player progression. This may spawn new Aeons if needed.
