@@ -86,11 +86,34 @@ Create horizontal banding regions which determine the types of climates that wil
 3. In either of the above scenarios, create `TerminalZoneLines` which indicate a small band where temperate climes can exist. Up to two can exist, one for each hemisphere. Depends.
 4. If we have `TerminalZoneLines`, the zones between it and `BorealHellLine` or `GlassLine` become a `GradientZone` where biomes distribute based on the delta of temperatures between a `TerminalZone` and it's hot/cold outer limits.
 
+## Step 2: `CONTINENTS`
+
+| Stage Name    | On New Game                                    | On Save Game                                   | Order |
+|---------------|------------------------------------------------|------------------------------------------------|-------|
+| `CONTINENTS`  | ![PASS](https://shields.io/badge/PASS-d99c3b)  | ![PASS](https://shields.io/badge/PASS-d99c3b)  | `20`  |
+
+`<Task does nothing>`
+
+### Step 2.a: `TECTONIC_PLATES`
+
+| Stage Name         | On New Game                                                | On Save Game                                   | Order |
+|--------------------|------------------------------------------------------------|------------------------------------------------|-------|
+| `TECTONIC_PLATES`  | ![BAKED_DATA](https://shields.io/badge/BAKED__DATA-3094db) | ![PASS](https://shields.io/badge/PASS-d99c3b)  | `0`   |
+
+Generate large tectonic plates using a force-directed lloyd-relaxed grid and store the computed shapes. This is the first and most macro of voronoi layers.
+
+1. Extrapolate the size of the planet from the current map width and decide how many tectonic cores there need to be.
+2. Scatter random seeded points across the map into points known as a `CratonicCorePoint`. This is bound by the above constraint.
+3. Compute a voronoi grid of large tectonic plate-like structures.
+4. Shift the seeded `CratonicCorePoint`s toward the plate centroids (via lloyd-relaxation)
+5. Apply the force vectors of each adjoining plate with repulsion to prevent bunching.
+6. Simulate tectonics via assignment of velocity and drift to each plate centroid, adjusting boundaries where the plates diverge/converge.
+7. Iterate on the above steps until we reach stable deformation. This can be adjusted with `WorldConfig.TectonicWarpFactor`.
+8. Bake all plates & their velocities/directions into `WorldConfig.TectonicPlates`.
+
 ----------------------
 
 2. `CONTINENTS` @TODO: this process depends heavily on how I decide to process voronoi triangles, since it's entirely dependant (prior to `BIOGEOGRAPHIC_BOUNDS`) on a singular voronoi-like output.
-    1. `TECTONIC PLATES`         -> Create large scale Voronoi structure which determine the shape of sensible tectonic plates. These may overflow the world bounds to ensure the plates are self-consistent (???) or will not consider the edges as force carriers.
-    2. `TECTONIC SHIFT`          -> Create splines which signal the tectonic directional forces between each of the plate boundaries. This must be self consistent and time-sliced (a plate can't expand in all directions from an old cratonic core for example).
     3. `CRATON BOUNDS`           -> Create bounding areas around tectonically viable areas to signal where continental cratons lay. These will be small areas representing the oldest parts of continental crust.
     4. `VORONOI CRATONS`         -> Generate a voronoi structure that clusters its tiles heavily around continental cratons & their constituent splines.
     5. `CRATON BLEND`            -> Heuristically blend cratons into a singular continental structure where tectonically relevant, forming full continental structures on the map. Here we can determine which Voronoi cells are Oceanic or Terrestrial.
